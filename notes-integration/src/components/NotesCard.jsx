@@ -1,6 +1,7 @@
 import React from "react";
 
-const NotesCard = ({ notes }) => {
+
+const NotesCard = ({ notes, deleteNotes }) => {
   return (
     <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-xl">
       <h2 className="text-xl font-semibold mb-5">Your Notes</h2>
@@ -15,8 +16,11 @@ const NotesCard = ({ notes }) => {
             <button className="bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-md text-sm font-medium">
               Update
             </button>
-
-            <button className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm font-medium">
+            
+            
+            <button onClick={()=>deleteNotes(notes._id)}
+              className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm font-medium"
+            >
               Delete
             </button>
           </div>

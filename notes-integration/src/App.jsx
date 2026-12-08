@@ -10,7 +10,6 @@ const App = () => {
     description: "",
   });
 
-  // 1.
   const [viewAllNotes, setViewAllNotes] = useState([]);
 
   const handleChange = (e) => {
@@ -20,15 +19,12 @@ const App = () => {
     }));
   };
 
-
-    // 2. get - View all notes ->
   const getAllNotes = async () => {
     try {
       const res = await axios.get("http://localhost:3000/notes/allNotes");
-      console.log(res)
-      
-      // main part
-      setViewAllNotes(res.data.data)
+      console.log(res);
+
+      setViewAllNotes(res.data.data);
     } catch (error) {
       console.log("Error in view all notes api", error);
     }
@@ -47,12 +43,19 @@ const App = () => {
       title: "",
       description: "",
     });
-    getAllNotes() // 3.
+    getAllNotes();
   };
 
+  // 1.
+  const deleteNotes = async (id) => {
+    try {
+      const res = await axios.delete(`http://localhost:3000/notes/${id}`);
+      getAllNotes(); // 2.
+    } catch (error) {
+      console.log("Error in delete notes", error);
+    }
+  };
 
-
-  // 4.
   useEffect(() => {
     getAllNotes();
   }, []);
@@ -65,7 +68,6 @@ const App = () => {
         {/* Create Note Form */}
         <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-xl mb-8">
           <h2 className="text-xl font-semibold mb-5">Create New Note</h2>
-
           <form onSubmit={handleSubmit} className="space-y-4">
             <input
               onChange={handleChange}
@@ -94,10 +96,9 @@ const App = () => {
             </button>
           </form>
 
-          {/* 5. Component */}
           <div className="flex flex-col gap-10 mt-5">
             {viewAllNotes.map((val) => (
-              <NotesCard key={val._id} notes={val} />
+              <NotesCard key={val._id} notes={val} deleteNotes={deleteNotes} />
             ))}
           </div>
         </div>
