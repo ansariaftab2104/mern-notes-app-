@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import axios from 'axios'
+import axios from "axios";
+import { useEffect } from "react";
+import NotesCard from "./components/NotesCard";
 
 const App = () => {
   // Here we are using Two way bindding ->
@@ -8,6 +10,9 @@ const App = () => {
     description: "",
   });
 
+  // 1.
+  const [viewAllNotes, setViewAllNotes] = useState([]);
+
   const handleChange = (e) => {
     setFormValue((prev) => ({
       ...prev,
@@ -15,22 +20,42 @@ const App = () => {
     }));
   };
 
+
+    // 2. get - View all notes ->
+  const getAllNotes = async () => {
+    try {
+      const res = await axios.get("http://localhost:3000/notes/allNotes");
+      console.log(res)
+      
+      // main part
+      setViewAllNotes(res.data.data)
+    } catch (error) {
+      console.log("Error in view all notes api", error);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // 1. Api call ->
-    // 2. function promise return karega isliye isme async await do
-    // 3. data bhejo -> formValue
-    // 4. itna karege ko network error aayega or aayega CORS error per apne ko payload main values mil jayegi
-    // 5. minLength 10
-    const res = await axios.post("http://localhost:3000/notes/create", formValue)
+    const res = await axios.post(
+      "http://localhost:3000/notes/create",
+      formValue,
+    );
     console.log(formValue);
 
     setFormValue({
       title: "",
       description: "",
     });
+    getAllNotes() // 3.
   };
+
+
+
+  // 4.
+  useEffect(() => {
+    getAllNotes();
+  }, []);
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white p-6 md:p-10">
@@ -68,54 +93,12 @@ const App = () => {
               Submit
             </button>
           </form>
-        </div>
 
-        {/* Notes List */}
-        <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-xl">
-          <h2 className="text-xl font-semibold mb-5">Your Notes</h2>
-
-          <div className="space-y-4">
-            {/* Note 1 */}
-            <div className="bg-zinc-800 border border-zinc-700 p-5 rounded-lg">
-              <h3 className="text-lg font-semibold mb-2">Learning React</h3>
-
-              <p className="text-zinc-400 mb-4">
-                Today I learned about useState, components, props and event
-                handling in React.
-              </p>
-
-              <div className="flex gap-3">
-                <button className="bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-md text-sm font-medium">
-                  Update
-                </button>
-
-                <button className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm font-medium">
-                  Delete
-                </button>
-              </div>
-            </div>
-
-            {/* Note 2 */}
-            <div className="bg-zinc-800 border border-zinc-700 p-5 rounded-lg">
-              <h3 className="text-lg font-semibold mb-2">
-                Backend Development
-              </h3>
-
-              <p className="text-zinc-400 mb-4">
-                Learning Node.js, Express.js, MongoDB and REST APIs for backend
-                development.
-              </p>
-
-              <div className="flex gap-3">
-                <button className="bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-md text-sm font-medium">
-                  Update
-                </button>
-
-                <button className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm font-medium">
-                  Delete
-                </button>
-              </div>
-            </div>
+          {/* 5. Component */}
+          <div className="flex flex-col gap-10 mt-5">
+            {viewAllNotes.map((val) => (
+              <NotesCard key={val._id} notes={val} />
+            ))}
           </div>
         </div>
       </div>
