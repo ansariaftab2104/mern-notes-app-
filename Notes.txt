@@ -1,0 +1,1084 @@
+*) Installation -> 
+1. npm init -y 
+2. Create server.js file -> Just check main:"server.js" inside package.json file.
+3. npm i express 
+4. npm i mongoose
+5. Create .env file
+
+-------------------------------------------------------------------------------------------------
+*) .env
+1. npm i dotenv
+2. Create .env file in backend folder -> outside
+3. .env -> code - 
+PORT=3000
+mongoDB_uri=mongodb+srv://ansariaftab2104_db_user:0oFVpjZca5D5XfZT@cohort3.9xb4bvz.mongodb.net/
+
+#) server.js -> code -// Important require("dotenv").config(); ye sabse upper aayega.
+
+require("dotenv").config();
+
+const app = require("./src/app");
+
+const port = process.env.PORT || 4000;
+
+app.listen(port, () => {
+  console.log(`Server is running on port ${port}`);
+});
+
+#) database.js -> code -
+await mongoose.connect(process.env.mongoDB_uri);
+
+-------------------------------------------------------------------------------------------------
+*) Basic Connections ->
+server.js -> code -
+// 1.
+const express = require("express");
+const app = express();
+app.use(express.json());
+
+// 2.
+app.get("/", (req, res) => {
+  res.send("Server is running...");
+});
+
+// 3.
+const port = 3000;
+app.listen(port, ()=>{
+    console.log(`Server is running on port ${port}`)
+});
+
+-------------------------------------------------------------------------------------------------
+*) Connecting with (server) MongoDB using mongoose ->
+// 1. set server -
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
+const express = require("express");
+const app = express();
+app.use(express.json());
+
+// 2. require mongoose -
+const mongoose = require("mongoose");
+
+app.get("/", (req, res) => {
+  res.send("Server is running...");
+});
+
+// .) Remember mongoose jitne bhi operations perform karega mongoDB ke liye sab promise return karege.
+// 3. connect with server -
+const connectDb = async () => {
+  try {
+    await mongoose.connect(
+      "mongodb+srv://ansariaftab2104_db_user:0oFVpjZca5D5XfZT@cohort3.9xb4bvz.mongodb.net/",
+    );
+    console.log("Server connected");
+  } catch (error) {
+    console.log("Error while connecting with database", error);
+  }
+};
+
+// 4.
+connectDb();
+
+const port = 3000;
+app.listen(port, () => {
+  console.log(`Server is running on port ${port}`);
+});
+
+-------------------------------------------------------------------------------------------------
+*) Now following MVC folder structure :- 
+server.js -> Server run karta hain.
+app.js -> Saaari main functionality hold karta hain.
+routes -> Features / Collection.
+controller ->  feature / api ke logics.
+-------------------------------------------------------------------------------------------------
+
+*)Rearrange ->
+1. Create src folder 
+2. Create app.js file inside src folder -> Connection ko chorr kar sara functionality wala code iske ander aayega. app.js === functionality
+3. Now 1 error aayega app is not defined -> Solution - 1. import 2. export 
+
+#) app.js -> code -
+// 1. functionality code -
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
+const express = require("express");
+const app = express();
+app.use(express.json());
+
+const mongoose = require("mongoose");
+
+app.get("/", (req, res) => {
+  res.send("Server is running...");
+});
+
+const connectDb = async () => {
+  try {
+    await mongoose.connect(
+      "mongodb+srv://ansariaftab2104_db_user:0oFVpjZca5D5XfZT@cohort3.9xb4bvz.mongodb.net/",
+    );
+    console.log("Server connected");
+  } catch (error) {
+    console.log("Error while connecting with database", error);
+  }
+};
+
+connectDb();
+
+// 2. export -
+module.exports = app;
+
+
+#) server.js -> code -
+// Important require("dotenv").config(); ye sabse upper aayega.
+
+require("dotenv").config();
+// import via file - 
+const app = require("./src/app");
+
+const port = process.env.PORT || 4000;
+
+app.listen(port, () => {
+  console.log(`Server is running on port ${port}`);
+});
+
+-------------------------------------------------------------------------------------------------
+
+*) Connecting with MongoDB -> 
+1. Create config folder inside src folder 
+2. Inside config folder create database.js file 
+
+Connecting with MongoDB -> Code -
+#) database.js -> code -
+// 3. mongoose.connect - ctrl+space taaki main usko import kar sakun.
+const { default: mongoose } = require("mongoose");
+
+// 1.
+const connectDb = async () => {
+  try {
+    await mongoose.connect(
+      "mongodb+srv://ansariaftab2104_db_user:0oFVpjZca5D5XfZT@cohort3.9xb4bvz.mongodb.net/",
+    );
+    console.log("Server connected");
+  } catch (error) {
+    console.log("Error while connecting with database", error);
+  }
+};
+
+// 2.
+module.exports = connectDb;
+
+#) app.js -> code -
+// 4 same. connectDb() -> ctrl+space taaki main usko import kar sakun.
+// Ye ayega -> const connectDb = require("./config/database");
+// Jiski zarurat nahi hain usko hatado.
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
+const express = require("express");
+const app = express();
+app.use(express.json());
+const connectDb = require("./config/database");
+
+app.get("/", (req, res) => {
+  res.send("Server is running...");
+});
+
+// 4.
+connectDb();
+
+module.exports = app;
+-------------------------------------------------------------------------------------------------
+
+*) Schema -> model banana -
+Schema jo ki aata hain mongoose se -
+
+What is Schema in MongoDB ?
+A Schema defines the structure of your documents in a MongoDB collection.
+
+*) Creating Schema -> 
+1. Create models folder inside src folder
+2. Create notes.model.js -> Iska matlab notes naam ka ek model.js js file bani
+
+Creating Schema -> code -
+notes.model.js -> code -
+// 2. require mongoose -> mongoose.Schema -  ctrl+space taaki main usko import kar sakun.
+const { default: mongoose } = require("mongoose");
+
+// 1. Create Schema for notes -> Yaha hamne Schema aur model bana diya hain
+// new this is a keyword becouse schema is a class.
+const notesSchema = new mongoose.Schema({
+  title: {
+    type: String,
+    required: true,
+  },
+
+  description: {
+    type: String,
+    required: true,
+    minlength: [10, "Minimum 10 characters are required"],
+  },
+});
+
+// 3. Create model for schema jo mongoDB main collection banata hain. 
+// Ab notes mera model hain.
+const notesModel = mongoose.model("notes", notesSchema)
+
+// 4. export 
+module.exports = notesModel 
+-------------------------------------------------------------------------------------------------
+
+***) app.js + route + controller === MVC folder structure
+*) CRUD Strart -> 
+*) C POST Create -> 
+1. Create controllers folder inside src folder -> Controllers ka matlab Logics.
+2. Create notes.controller.js file inside controllers folder 
+3. app.js main notesRoute banao. ye 1 baar he banega 
+4. express.Router() banao ye bhi 1 he baar banega
+5. ab create ka controller banao
+6. POST http://localhost:3000/notes/create 
+
+#) app.js -> code -
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
+const express = require("express");
+const app = express();
+app.use(express.json());
+const connectDb = require("./config/database");
+connectDb();
+
+// 1. create notesRoute.
+const notesRoute = require('./routes/notes.route')
+
+app.get("/", (req, res) => {
+  res.send("Server is running...");
+});
+
+// 2. /notes ye base url hain. 
+app.use("/notes", notesRoute)
+
+
+module.exports = app;
+
+#) notes.route.js -> code -
+// 1.
+const express = require("express");
+const { createNotesController } = require("../controllers/notes.controller");
+
+// 2.
+const router = express.Router();
+
+// 3. post -> Create 
+router.post("/create", createNotesController);
+
+// 4.
+module.exports = router;
+
+#) notes.controller.js -> code -
+const notesModel = require("../models/notes.model");
+
+// 5. post -> Create
+const createNotesController = async (req, res) => {
+  try {
+    const { title, description } = req.body;
+
+    const newNotes = await notesModel.create({
+      title,
+      description,
+    });
+
+    return res.status(201).json({
+      message: "Notes created successfully",
+      data: newNotes,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// 6.
+module.exports = {
+    createNotesController,
+}
+-------------------------------------------------------------------------------------------------
+
+*) get -> view all notes ->
+1. Create route 
+2. Create controller 
+3. import / export 
+4. GET http://localhost:3000/notes/allNotes
+
+
+#) notes.router.js -> code -
+const express = require("express");
+const {
+  createNotesController,
+  getAllNotesController,
+} = require("../controllers/notes.controller");
+
+const router = express.Router();
+
+router.post("/create", createNotesController);
+
+// 1. get -> view all
+router.get("/allNotes", getAllNotesController);
+
+module.exports = router;
+
+#) notes.controller.js -> code -
+const notesModel = require("../models/notes.model");
+
+const createNotesController = async (req, res) => {
+  try {
+    const { title, description } = req.body;
+
+    const newNotes = await notesModel.create({
+      title,
+      description,
+    });
+
+    return res.status(201).json({
+      message: "Notes created successfully",
+      data: newNotes,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// 2. get -> Read -> view all
+const getAllNotesController = async (req, res) => {
+  try {
+    const allNotes = await notesModel.find();
+
+    return res.status(200).json({
+      message: "All notes are fetched",
+      data: allNotes,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// 3.
+module.exports = {
+  createNotesController,
+  getAllNotesController,
+};
+
+#) GET http://localhost:3000/notes/allNotes
+-------------------------------------------------------------------------------------------------
+
+*) view single note -> 
+1. Create route
+2. Create controller
+3. import / export 
+4. GET http://localhost:3000/notes/6b13ebe511e71ea59f68789b -> /6b13ebe511e71ea59f68789b - ye unique id hain.
+
+#) notes.route.js -> code -
+// 1. view single note 
+router.get("/:id" , getSingleNoteController)
+
+#) notes.controller.js -> code -
+const notesModel = require("../models/notes.model");
+
+// post -> Create
+const createNotesController = async (req, res) => {
+  try {
+    const { title, description } = req.body;
+
+    const newNotes = await notesModel.create({
+      title,
+      description,
+    });
+
+    return res.status(201).json({
+      message: "Notes created successfully",
+      data: newNotes,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// get -> Read -> view all
+const getAllNotesController = async (req, res) => {
+  try {
+    const allNotes = await notesModel.find();
+
+    return res.status(200).json({
+      message: "All notes are fetched",
+      data: allNotes,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// 2. get -> Read -> view single note
+const getSingleNoteController = async (req, res) => {
+  try {
+    const noteId = req.params.id
+    const viewSingleNote = await notesModel.findById(noteId);
+
+    return res.status(200).json({
+      message: "Single note fatched",
+      data: viewSingleNote,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// 3.
+module.exports = {
+  createNotesController,
+  getAllNotesController,
+  getSingleNoteController,
+};
+-------------------------------------------------------------------------------------------------
+
+*) Delete note -> 
+1. Create route
+2. Create controller
+3. import / export 
+4. DELETE http://localhost:3000/notes/6b13e56f961b068601d5bd6c -> /6b13e56f961b068601d5bd6c - ye unique id hain.
+
+
+*) Delete note -> code -
+#) notes.router.js -> code -
+const express = require("express");
+const {
+  createNotesController,
+  getAllNotesController,
+  getSingleNoteController,
+  deleteNoteController,
+} = require("../controllers/notes.controller");
+
+const router = express.Router();
+
+router.post("/create", createNotesController);
+
+router.get("/allNotes", getAllNotesController);
+
+router.get("/:id" , getSingleNoteController)
+
+// 1. 
+router.delete("/:id", deleteNoteController)
+
+module.exports = router;
+
+#) notes.controller.js -> code -
+// 2.
+const deleteNoteController = async (req, res) => {
+  try {
+    const noteId = req.params.id
+    const deleteNote = await notesModel.findByIdAndDelete(noteId)
+
+    return res.status(201).json({
+      message: "Note deleted successfully"
+    })
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// 3.
+module.exports = {
+  createNotesController,
+  getAllNotesController,
+  getSingleNoteController,
+  deleteNoteController,
+};
+-------------------------------------------------------------------------------------------------
+
+put -> Update -> full update
+
+1. Create route
+2. Create controller
+3. import / export 
+4. PUT http://localhost:3000/notes/6b13ea2fb07a621ecee0d5fb -> /6b13ea2fb07a621ecee0d5fb - ye unique id hain.
+
+#) notes.route.js -> code -
+const express = require("express");
+const {
+  createNotesController,
+  getAllNotesController,
+  getSingleNoteController,
+  deleteNoteController,
+  putNotesUpdateController,
+} = require("../controllers/notes.controller");
+
+const router = express.Router();
+
+router.post("/create", createNotesController);
+
+router.get("/allNotes", getAllNotesController);
+
+router.get("/:id", getSingleNoteController);
+
+router.delete("/:id", deleteNoteController);
+
+// 1.
+router.put("/:id", putNotesUpdateController);
+
+module.exports = router;
+
+#) notes.controller.js -> code -
+const notesModel = require("../models/notes.model");
+
+// post -> Create
+const createNotesController = async (req, res) => {
+  try {
+    const { title, description } = req.body;
+
+    const newNotes = await notesModel.create({
+      title,
+      description,
+    });
+
+    return res.status(201).json({
+      message: "Notes created successfully",
+      data: newNotes,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// get -> Read -> view all
+const getAllNotesController = async (req, res) => {
+  try {
+    const allNotes = await notesModel.find();
+
+    return res.status(200).json({
+      message: "All notes are fetched",
+      data: allNotes,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+const getSingleNoteController = async (req, res) => {
+  try {
+    const noteId = req.params.id;
+    const viewSingleNote = await notesModel.findById(noteId);
+
+    return res.status(200).json({
+      message: "Single note fatched",
+      data: viewSingleNote,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+const deleteNoteController = async (req, res) => {
+  try {
+    const noteId = req.params.id;
+    const deleteNote = await notesModel.findByIdAndDelete(noteId);
+
+    return res.status(201).json({
+      message: "Note deleted successfully",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// 2.
+const putNotesUpdateController = async (req, res) => {
+  try {
+    const noteId = req.params.id;
+    const body = req.body;
+
+    const updatedNotes = await notesModel.findByIdAndUpdate(noteId, body, {
+      new: true,
+    }); // noteId - Dunamic id ke liye, body - Puri information isme he hain, new:true - Postman main updated karne ke baad output per updated value dikhati hain.
+
+    return res.status(201).json({
+      message: "Notes update successfully",
+      data: updatedNotes,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// 3.
+module.exports = {
+  createNotesController,
+  getAllNotesController,
+  getSingleNoteController,
+  deleteNoteController,
+  putNotesUpdateController,
+};
+-------------------------------------------------------------------------------------------------
+
+patch -> perticular entity update 
+
+1. Create route
+2. Create controller
+3. import / export 
+4. PUT http://localhost:3000/notes/6b13ea2fb07a621ecee0d5fb -> /6b13ea2fb07a621ecee0d5fb - ye unique id hain.
+
+#) notes.route.js -> code -
+const express = require("express");
+const {
+  createNotesController,
+  getAllNotesController,
+  getSingleNoteController,
+  deleteNoteController,
+  putNotesUpdateController,
+  patchUpdatedSingleNotes,
+} = require("../controllers/notes.controller");
+
+const router = express.Router();
+
+router.post("/create", createNotesController);
+
+router.get("/allNotes", getAllNotesController);
+
+router.get("/:id", getSingleNoteController);
+
+router.delete("/:id", deleteNoteController);
+
+router.put("/:id", putNotesUpdateController);
+
+// 1.
+router.patch("/:id", patchUpdatedSingleNotes)
+
+module.exports = router;
+
+
+#) notes.controller.js -> code -
+const notesModel = require("../models/notes.model");
+
+const createNotesController = async (req, res) => {
+  try {
+    const { title, description } = req.body;
+
+    const newNotes = await notesModel.create({
+      title,
+      description,
+    });
+
+    return res.status(201).json({
+      message: "Notes created successfully",
+      data: newNotes,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+const getAllNotesController = async (req, res) => {
+  try {
+    const allNotes = await notesModel.find();
+
+    return res.status(200).json({
+      message: "All notes are fetched",
+      data: allNotes,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+const getSingleNoteController = async (req, res) => {
+  try {
+    const noteId = req.params.id;
+    const viewSingleNote = await notesModel.findById(noteId);
+
+    return res.status(200).json({
+      message: "Single note fatched",
+      data: viewSingleNote,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+const deleteNoteController = async (req, res) => {
+  try {
+    const noteId = req.params.id;
+    const deleteNote = await notesModel.findByIdAndDelete(noteId);
+
+    return res.status(201).json({
+      message: "Note deleted successfully",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+const putNotesUpdateController = async (req, res) => {
+  try {
+    const noteId = req.params.id;
+    const body = req.body;
+
+    const updatedNotes = await notesModel.findByIdAndUpdate(noteId, body, {
+      new: true,
+    }); // noteId - Dunamic id ke liye, body - Puri information isme he hain, new:true - Postman main updated karne ke baad output per updated value dikhati hain.
+
+    return res.status(201).json({
+      message: "Notes update successfully",
+      data: updatedNotes,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// 2.
+const patchUpdatedSingleNotes = async (req, res) => {
+  try {
+    const noteId = req.params.id;
+    const body = req.body;
+
+    const updateSingleEntity = await notesModel.findByIdAndUpdate(
+      noteId,
+      body,
+      { new: true },
+    ); // noteId - Dunamic id ke liye, body - Puri information isme he hain, new:true - Postman main updated karne ke baad output per updated value dikhati hain.
+    return res.status(201).json({
+      message: "Single entity updated",
+      data: updateSingleEntity,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// 3.
+module.exports = {
+  createNotesController,
+  getAllNotesController,
+  getSingleNoteController,
+  deleteNoteController,
+  putNotesUpdateController,
+  patchUpdatedSingleNotes, 
+};
+-------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------
+Steps to complete Integration ->
+1. Create Ui
+2. state, state, target values, handling form
+3. CORS 
+4. Notwrok main Create ho jayega  
+-------------------------------------------------------------------------------------------------
+
+*) Frontend Integration ->
+1. Creating UI with React using Two way binding -> npm i react-router
+2. Api call -> npm i axios
+3. CORS -> Cross Origin Resource Shering -> Frontend and Backend ke port alag alag hain to Browser communicate nahi hone dega, ishi liye CROS policy use karte hain.
+4. npm install cors in backend 
+
+
+*) Ui, state, target values, handling form ->
+code -
+import React, { useState } from "react";
+
+const App = () => {
+  // Here we are using Two way bindding ->
+  // 1. Create useState for set form values ->
+  const [formValue, setFormValue] = useState({
+    title: "",
+    description: "",
+  });
+
+  // 2. handling changes - Create handleChange - Targeting values using name ->
+  const handleChange = (e) => {
+    setFormValue((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value, 
+    }));
+  };
+
+  // 3. , 4. input fields main onChange, name, values do.
+
+  // 5. now handling submit button -> handleSubmit
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    console.log(formValue);
+
+    // 7. Resest form
+    setFormValue({
+      title: "",
+      description: "",
+    });
+  };
+
+  // 6. onSubmit={handleSubmit}
+
+  return (
+    <div className="min-h-screen bg-zinc-950 text-white p-6 md:p-10">
+      <div className="max-w-4xl mx-auto">
+        <h1 className="text-3xl font-bold text-center mb-8">Notes App</h1>
+
+        {/* Create Note Form */}
+        <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-xl mb-8">
+          <h2 className="text-xl font-semibold mb-5">Create New Note</h2>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <input
+              onChange={handleChange}
+              name="title"
+              value={formValue.title}
+              type="text"
+              placeholder="Enter note title"
+              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white placeholder-zinc-500 outline-none focus:border-blue-500"
+            />
+
+            <textarea
+              onChange={handleChange}
+              name="description"
+              value={formValue.description}
+              rows="4"
+              placeholder="Write your note description..."
+              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white placeholder-zinc-500 outline-none focus:border-blue-500 resize-none"
+            />
+
+            <button 
+              type="submit"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition"
+            >
+              Submit
+            </button>
+          </form>
+        </div>
+
+        {/* Notes List */}
+        <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-xl">
+          <h2 className="text-xl font-semibold mb-5">Your Notes</h2>
+
+          <div className="space-y-4">
+            {/* Note 1 */}
+            <div className="bg-zinc-800 border border-zinc-700 p-5 rounded-lg">
+              <h3 className="text-lg font-semibold mb-2">Learning React</h3>
+
+              <p className="text-zinc-400 mb-4">
+                Today I learned about useState, components, props and event
+                handling in React.
+              </p>
+
+              <div className="flex gap-3">
+                <button className="bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-md text-sm font-medium">
+                  Update
+                </button>
+
+                <button className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm font-medium">
+                  Delete
+                </button>
+              </div>
+            </div>
+
+            {/* Note 2 */}
+            <div className="bg-zinc-800 border border-zinc-700 p-5 rounded-lg">
+              <h3 className="text-lg font-semibold mb-2">
+                Backend Development
+              </h3>
+
+              <p className="text-zinc-400 mb-4">
+                Learning Node.js, Express.js, MongoDB and REST APIs for backend
+                development.
+              </p>
+
+              <div className="flex gap-3">
+                <button className="bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-md text-sm font-medium">
+                  Update
+                </button>
+
+                <button className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm font-medium">
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
+-------------------------------------------------------------------------------------------------
+
+*) CORS -> Gross Origin Resource Sharing -> CORS backend ka part hain
+Jabhi bhi 2 alag port ho like frontend 5173 and backend 3000 to aisi situation main dono ko link karne ke liye CORS use karte hain.
+1. npm i cors
+2. aap.js ke ander -> require cors
+3. aap.js ke ander -> app.use(cors(origin: "http://localhost:5173")) - middleware
+
+
+*)C - Create start ho jayega. 
+*) Api call ->
+import React, { useState } from "react";
+import axios from 'axios'
+
+const App = () => {
+  // Here we are using Two way bindding ->
+  const [formValue, setFormValue] = useState({
+    title: "",
+    description: "",
+  });
+
+  const handleChange = (e) => {
+    setFormValue((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    // 1. Api call ->
+    // 2. function promise return karega isliye isme async await do
+    // 3. data bhejo -> formValue
+    // 4. itna karege ko network error aayega or aayega CORS error per apne ko payload main values mil jayegi
+    // 5. minLength 10
+    const res = await axios.post("http://localhost:3000/notes/create", formValue)
+    console.log(formValue);
+
+    setFormValue({
+      title: "",
+      description: "",
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-zinc-950 text-white p-6 md:p-10">
+      <div className="max-w-4xl mx-auto">
+        <h1 className="text-3xl font-bold text-center mb-8">Notes App</h1>
+
+        {/* Create Note Form */}
+        <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-xl mb-8">
+          <h2 className="text-xl font-semibold mb-5">Create New Note</h2>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <input
+              onChange={handleChange}
+              name="title"
+              value={formValue.title}
+              type="text"
+              placeholder="Enter note title"
+              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white placeholder-zinc-500 outline-none focus:border-blue-500"
+            />
+
+            <textarea
+              onChange={handleChange}
+              name="description"
+              value={formValue.description}
+              minLength={10}
+              rows="4"
+              placeholder="Write your note description..."
+              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg p-3 text-white placeholder-zinc-500 outline-none focus:border-blue-500 resize-none"
+            />
+
+            <button
+              type="submit"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition"
+            >
+              Submit
+            </button>
+          </form>
+        </div>
+
+        {/* Notes List */}
+        <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-xl">
+          <h2 className="text-xl font-semibold mb-5">Your Notes</h2>
+
+          <div className="space-y-4">
+            {/* Note 1 */}
+            <div className="bg-zinc-800 border border-zinc-700 p-5 rounded-lg">
+              <h3 className="text-lg font-semibold mb-2">Learning React</h3>
+
+              <p className="text-zinc-400 mb-4">
+                Today I learned about useState, components, props and event
+                handling in React.
+              </p>
+
+              <div className="flex gap-3">
+                <button className="bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-md text-sm font-medium">
+                  Update
+                </button>
+
+                <button className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm font-medium">
+                  Delete
+                </button>
+              </div>
+            </div>
+
+            {/* Note 2 */}
+            <div className="bg-zinc-800 border border-zinc-700 p-5 rounded-lg">
+              <h3 className="text-lg font-semibold mb-2">
+                Backend Development
+              </h3>
+
+              <p className="text-zinc-400 mb-4">
+                Learning Node.js, Express.js, MongoDB and REST APIs for backend
+                development.
+              </p>
+
+              <div className="flex gap-3">
+                <button className="bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-md text-sm font-medium">
+                  Update
+                </button>
+
+                <button className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-sm font-medium">
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
+
+
+
